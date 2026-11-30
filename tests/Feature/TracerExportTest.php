@@ -19,6 +19,7 @@ use OpenTelemetry\SDK\Trace\SpanExporter\InMemoryExporter;
 use OpenTelemetry\SDK\Trace\SpanProcessor\SimpleSpanProcessor;
 use OpenTelemetry\SDK\Trace\TracerProvider;
 use Spiral\Core\Container;
+use Spiral\OpenTelemetry\Span\SpanConverter;
 use Spiral\OpenTelemetry\Tests\Feature\Fixture\AttributePriority;
 use Spiral\OpenTelemetry\Tests\Feature\Fixture\AttributeSize;
 use Spiral\OpenTelemetry\Tests\Feature\Fixture\AttributeStatus;
@@ -44,6 +45,7 @@ use Testo\Test;
  */
 #[Test]
 #[Covers(Tracer::class)]
+#[Covers(SpanConverter::class)]
 final class TracerExportTest
 {
     private const TRACE_ID = '0af7651916cd43dd8448eb211c80319c';
@@ -137,6 +139,8 @@ final class TracerExportTest
     {
         $span = $this->traceOne(static function (SpanInterface $span): void {
             $span->setAttribute('object', new \stdClass());
+            $span->setAttribute('anonymous', new class {});
+            $span->setAttribute('anonymous child', new class extends \ArrayObject {});
             $span->setAttribute('stringable', new class implements \Stringable {
                 public function __toString(): string
                 {
@@ -153,6 +157,8 @@ final class TracerExportTest
 
         $attributes = $span->getAttributes()->toArray();
         Assert::same($attributes['object'], \stdClass::class);
+        Assert::same($attributes['anonymous'], 'class@anonymous');
+        Assert::same($attributes['anonymous child'], 'ArrayObject@anonymous');
         Assert::same($attributes['stringable'], 'text');
         Assert::same($attributes['json'], '{"a":1}');
     }
