@@ -1,5 +1,23 @@
 # Changelog
 
+## [2.1.0](https://github.com/spiral/otel-bridge/compare/2.0.0...2.1.0) (2026-11-30)
+
+
+### Features
+
+* give CurrentSpan the spans only OpenTelemetry knows of ([#53](https://github.com/spiral/otel-bridge/issues/53)) ([e56974d](https://github.com/spiral/otel-bridge/commit/e56974df52c8dccd59462a708ab6501ec234d6cc))
+
+
+### Documentation
+
+* link the Codecov badge to the 2.x tree ([#54](https://github.com/spiral/otel-bridge/issues/54)) ([c5b13f2](https://github.com/spiral/otel-bridge/commit/c5b13f20aaec26ebc8b70ffb644693dda29b048a))
+* list auto-instrumentation packages and how to disable them ([#50](https://github.com/spiral/otel-bridge/issues/50)) ([cfce3e5](https://github.com/spiral/otel-bridge/commit/cfce3e5abf814c57a88ac3d08ee1db4dd2fac9ee))
+
+
+### Dependencies
+
+* drop the unused spiral/events requirement ([#56](https://github.com/spiral/otel-bridge/issues/56)) ([797f1df](https://github.com/spiral/otel-bridge/commit/797f1df8e17bd7315405f42e31d74f10c8549c1d))
+
 ## [2.0.0](https://github.com/spiral/otel-bridge/compare/1.3.0...2.0.0) (2026-10-27)
 
 
