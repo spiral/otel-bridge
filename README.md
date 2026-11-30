@@ -11,7 +11,7 @@
 
 [![Psalm Level](https://shepherd.dev/github/spiral/otel-bridge/level.svg)](https://shepherd.dev/github/spiral/otel-bridge)
 [![Type Coverage](https://shepherd.dev/github/spiral/otel-bridge/coverage.svg)](https://shepherd.dev/github/spiral/otel-bridge)
-[![Codecov](https://codecov.io/gh/spiral/otel-bridge/branch/2.x/graph/badge.svg)](https://codecov.io/gh/spiral/otel-bridge)
+[![Codecov](https://codecov.io/gh/spiral/otel-bridge/branch/2.x/graph/badge.svg)](https://app.codecov.io/gh/spiral/otel-bridge/tree/2.x)
 [![Mutation testing badge](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2Fspiral%2Fotel-bridge%2F2.x)](https://dashboard.stryker-mutator.io/reports/github.com/spiral/otel-bridge/2.x)
 
 </div>
