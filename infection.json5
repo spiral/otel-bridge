@@ -1,10 +1,10 @@
 {
-    "$schema": "tools/infection/vendor/infection/infection/resources/schema.json",
+    "$schema": "vendor-bin/infection/vendor/infection/infection/resources/schema.json",
     "source": {
         "directories": ["src"]
     },
     "testFramework": "testo",
-    "testFrameworkOptions": "--config=tools/infection/testo.php",
+    "testFrameworkOptions": "--config=vendor-bin/infection/testo.php",
     "tmpDir": "runtime",
     "timeout": 10,
     "logs": {

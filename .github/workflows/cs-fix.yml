@@ -38,7 +38,7 @@ jobs:
       - name: Install Composer dependencies
         uses: ramsey/composer-install@v3
 
-      # PHP-CS-Fixer (spiral/code-style) is isolated in tools/code-style via bamarni/composer-bin-plugin.
+      # PHP-CS-Fixer (spiral/code-style) is isolated in vendor-bin/code-style via bamarni/composer-bin-plugin.
       - name: Install PHP-CS-Fixer
         run: composer bin code-style install --no-interaction --no-progress
 

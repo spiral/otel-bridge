@@ -35,7 +35,7 @@ jobs:
         with:
           dependency-versions: highest
 
-      # Psalm is isolated in tools/psalm via bamarni/composer-bin-plugin.
+      # Psalm is isolated in vendor-bin/psalm via bamarni/composer-bin-plugin.
       - name: Install Psalm
         run: composer bin psalm install --no-interaction --no-progress
 
