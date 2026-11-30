@@ -34,7 +34,6 @@
         "open-telemetry/sdk": "^1.9",
         "spiral/boot": "^3.19",
         "spiral/core": "^3.19",
-        "spiral/events": "^3.19",
         "spiral/exceptions": "^3.19",
         "spiral/telemetry": "^3.19",
         "tbachert/spi": "^1.0.5"
