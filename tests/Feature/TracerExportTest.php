@@ -139,6 +139,8 @@ final class TracerExportTest
     {
         $span = $this->traceOne(static function (SpanInterface $span): void {
             $span->setAttribute('object', new \stdClass());
+            $span->setAttribute('anonymous', new class {});
+            $span->setAttribute('anonymous child', new class extends \ArrayObject {});
             $span->setAttribute('stringable', new class implements \Stringable {
                 public function __toString(): string
                 {
@@ -155,6 +157,8 @@ final class TracerExportTest
 
         $attributes = $span->getAttributes()->toArray();
         Assert::same($attributes['object'], \stdClass::class);
+        Assert::same($attributes['anonymous'], 'class@anonymous');
+        Assert::same($attributes['anonymous child'], 'ArrayObject@anonymous');
         Assert::same($attributes['stringable'], 'text');
         Assert::same($attributes['json'], '{"a":1}');
     }

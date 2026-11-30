@@ -138,7 +138,7 @@ final class SpanConverter
             ),
             $value instanceof \Stringable => self::callUserCode(static fn(): string => $value->__toString(), $value),
             $value instanceof \JsonSerializable => self::encodeJson($value),
-            \is_object($value) => $value::class,
+            # The class of an object; of an anonymous one with no file path in it, unlike `::class`.
             default => \get_debug_type($value),
         };
     }
