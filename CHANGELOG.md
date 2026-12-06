@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.1](https://github.com/spiral/otel-bridge/compare/2.1.0...2.1.1) (2026-12-06)
+
+
+### Dependencies
+
+* allow open-telemetry/sdk 1.16-1.19 ([#58](https://github.com/spiral/otel-bridge/issues/58)) ([d8b39ce](https://github.com/spiral/otel-bridge/commit/d8b39cea731cdf65558ec68f55291ffabe92a04d))
+
 ## [2.1.0](https://github.com/spiral/otel-bridge/compare/2.0.0...2.1.0) (2026-11-30)
 
 
