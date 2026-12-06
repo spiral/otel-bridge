@@ -10,6 +10,7 @@ use Spiral\Interceptors\HandlerInterface;
 use Spiral\OpenTelemetry\Tests\Acceptance\Fixture\RemoteParentHttpBootloader;
 use Spiral\OpenTelemetry\Tests\Acceptance\Support\Trap\ReceivedSpan;
 use Spiral\OpenTelemetry\Tests\Acceptance\Support\Trap\SpanList;
+use Spiral\OpenTelemetry\Tests\Support\LocalTraceFlags;
 use Spiral\Queue\Interceptor\Consume\Handler;
 use Spiral\Telemetry\TraceKind;
 use Spiral\Telemetry\TracerFactoryInterface;
@@ -25,7 +26,8 @@ use Testo\Test;
  * Only `scoped: true` spans are activated, so only they become parents of the spans their callback starts.
  *
  * {@see ReceivedSpan::$flags} tell where a span's parent lives: a sampled span has 0x301 under a remote
- * parent and 0x101 under a local one or as a root.
+ * parent and 0x101 under a local one. The low byte is the W3C flags a child inherits, so a root and its
+ * local children carry {@see LocalTraceFlags::otlp()} instead, with the `random` bit on newer SDKs.
  */
 #[Test]
 final class RemoteParentTest extends TestCase
@@ -279,7 +281,7 @@ final class RemoteParentTest extends TestCase
         $later = $this->traces()->await(3)->named('later');
         Assert::true($later->isRoot());
         Assert::notSame($later->traceId, self::TRACE_ID);
-        Assert::same($later->flags, self::FLAGS_LOCAL_PARENT);
+        Assert::same($later->flags, LocalTraceFlags::otlp());
     }
 
     /**
@@ -407,7 +409,7 @@ final class RemoteParentTest extends TestCase
         Assert::count($spans, 3, "Received:\n{$spans}");
         Assert::true($outer->isRoot());
         Assert::notSame(\strtolower($outer->traceId), self::TRACE_ID);
-        Assert::same($outer->flags, self::FLAGS_LOCAL_PARENT);
+        Assert::same($outer->flags, LocalTraceFlags::otlp());
         Assert::same($outer->traceState, '');
         Assert::same($inner->parentSpanId, $outer->spanId);
         Assert::same($leaf->parentSpanId, $inner->spanId);

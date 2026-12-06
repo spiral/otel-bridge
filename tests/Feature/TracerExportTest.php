@@ -29,6 +29,7 @@ use Spiral\OpenTelemetry\Tests\Feature\Fixture\SelfJson;
 use Spiral\OpenTelemetry\Tests\Feature\Fixture\StringableJson;
 use Spiral\OpenTelemetry\Tests\Feature\Fixture\ThrowingJson;
 use Spiral\OpenTelemetry\Tests\Feature\Fixture\ThrowingString;
+use Spiral\OpenTelemetry\Tests\Support\LocalTraceFlags;
 use Spiral\OpenTelemetry\Tracer;
 use Spiral\Telemetry\SpanInterface;
 use Spiral\Telemetry\TraceKind;
@@ -514,7 +515,7 @@ final class TracerExportTest
         $span = $this->exporter->getSpans()[0];
         Assert::same(
             $tracer->getContext(),
-            ['traceparent' => '00-' . $span->getTraceId() . '-' . $span->getSpanId() . '-01'],
+            ['traceparent' => self::traceparentOf($span)],
         );
     }
 
@@ -727,7 +728,7 @@ final class TracerExportTest
 
     private static function traceparentOf(SpanDataInterface $span): string
     {
-        return '00-' . $span->getTraceId() . '-' . $span->getSpanId() . '-01';
+        return '00-' . $span->getTraceId() . '-' . $span->getSpanId() . '-' . LocalTraceFlags::traceparentField();
     }
 
     /**
