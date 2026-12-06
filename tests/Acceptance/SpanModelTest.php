@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Spiral\OpenTelemetry\Tests\Acceptance;
 
 use Spiral\OpenTelemetry\Tests\Acceptance\Support\Trap\ReceivedSpan;
+use Spiral\OpenTelemetry\Tests\Support\LocalTraceFlags;
 use Spiral\Telemetry\ClockInterface;
 use Spiral\Telemetry\TraceKind;
 use Spiral\Telemetry\TracerInterface;
@@ -102,8 +103,8 @@ final class SpanModelTest extends TestCase
     }
 
     /**
-     * Every span of a tree carries the root's trace id, a span id of its own and the sampled flag of a
-     * local span (0x101: sampled, parent known not to be remote).
+     * Every span of a tree carries the root's trace id, a span id of its own and the flags of a sampled
+     * local span ({@see LocalTraceFlags::otlp()}: parent known not to be remote).
      */
     public function treeSharesTraceIdAndEachSpanHasItsOwnId(): void
     {
@@ -131,7 +132,7 @@ final class SpanModelTest extends TestCase
         foreach ($spans as $span) {
             Assert::same($span->traceId, $root->traceId, "trace of {$span->name}");
             Assert::string($span->spanId)->matchesRegex('/^[0-9a-f]{16}$/')->notMatchesRegex('/^0+$/');
-            Assert::same($span->flags, 0x101, "flags of {$span->name}");
+            Assert::same($span->flags, LocalTraceFlags::otlp(), "flags of {$span->name}");
             $ids[] = $span->spanId;
         }
         Assert::count(\array_unique($ids), 7);

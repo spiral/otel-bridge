@@ -226,4 +226,4 @@ public function load(): array
 - `getContext()` returns the context of the span running where it is called, with the baggage; after all traces have ended, the trace context of the last finished outermost one, without baggage.
 - With `opentelemetry-auto-psr15`, its spans that double Spiral ones are suppressed.
 - `OpenTelemetryBootloader::initTraceProvider()` takes the span processor from the container instead of a parameter.
-- Dependencies: Spiral packages `^3.18`, `open-telemetry/sdk` `>=1.9 <1.16`, `open-telemetry/api` `^1.7`, `open-telemetry/context` `^1.4`; `open-telemetry/opentelemetry-auto-psr15` conflicts outside `>=1.0.6 <1.4`, `open-telemetry/sem-conv` below `1.22`.
+- Dependencies: Spiral packages `^3.18`, `open-telemetry/sdk` `>=1.9 <1.20`, `open-telemetry/api` `^1.7`, `open-telemetry/context` `^1.4`; `open-telemetry/opentelemetry-auto-psr15` conflicts outside `>=1.0.6 <1.4`, `open-telemetry/sem-conv` below `1.22`.

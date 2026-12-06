@@ -11,6 +11,7 @@ use Spiral\OpenTelemetry\Tests\Acceptance\Fixture\SpiralIntegrationOutbox;
 use Spiral\OpenTelemetry\Tests\Acceptance\Fixture\SpiralIntegrationReportService;
 use Spiral\OpenTelemetry\Tests\Acceptance\Support\Trap\ReceivedSpan;
 use Spiral\OpenTelemetry\Tests\Acceptance\Support\Trap\SpanList;
+use Spiral\OpenTelemetry\Tests\Support\LocalTraceFlags;
 use Spiral\Queue\QueueInterface;
 use Testo\Assert;
 use Testo\Data\DataSet;
@@ -24,7 +25,6 @@ use Testo\Test;
 #[Test]
 final class SpiralIntegrationTest extends TestCase
 {
-    private const FLAGS_LOCAL_PARENT = 0x101;
     private const PIPELINE_SPAN = 'HTTP Pipeline';
     private const PUSH_SPAN = 'Job push [mail.send]';
     private const JOB_SPAN = 'Job handling [mail.send]';
@@ -51,7 +51,7 @@ final class SpiralIntegrationTest extends TestCase
         Assert::true($server->isRoot());
         # spiral/http sets Ok below 500, or leaves it Unset as the HTTP conventions say.
         Assert::contains([ReceivedSpan::STATUS_OK, ReceivedSpan::STATUS_UNSET], $server->statusCode);
-        Assert::same($server->flags, self::FLAGS_LOCAL_PARENT);
+        Assert::same($server->flags, LocalTraceFlags::otlp());
         Assert::same($pipeline->parentSpanId, $server->spanId);
         Assert::same($pipeline->kind, ReceivedSpan::KIND_INTERNAL);
         Assert::same($pipeline->attributes['http.middleware'] ?? null, SpiralIntegrationBootloader::MIDDLEWARE);
@@ -151,7 +151,7 @@ final class SpiralIntegrationTest extends TestCase
 
         $server = $this->traces()->await(5)->server();
         Assert::string($response->getOriginalResponse()->getHeaderLine('traceparent'))
-            ->matchesRegex("/^00-{$server->traceId}-[0-9a-f]{16}-01\$/");
+            ->matchesRegex("/^00-{$server->traceId}-[0-9a-f]{16}-" . LocalTraceFlags::traceparentField() . '$/');
     }
 
     /**
@@ -165,7 +165,7 @@ final class SpiralIntegrationTest extends TestCase
         $server = $this->traces()->await(5)->server();
         Assert::same(
             $response->getOriginalResponse()->getHeaderLine('traceparent'),
-            "00-{$server->traceId}-{$server->spanId}-01",
+            "00-{$server->traceId}-{$server->spanId}-" . LocalTraceFlags::traceparentField(),
         );
     }
 
@@ -245,9 +245,9 @@ final class SpiralIntegrationTest extends TestCase
         Assert::same($push->kind, ReceivedSpan::KIND_PRODUCER);
         Assert::same($job->parentSpanId, $push->spanId);
         Assert::same($job->kind, ReceivedSpan::KIND_CONSUMER);
-        Assert::same($job->flags, self::FLAGS_LOCAL_PARENT);
+        Assert::same($job->flags, LocalTraceFlags::otlp());
         Assert::same($deliver->parentSpanId, $job->spanId);
-        Assert::same($deliver->flags, self::FLAGS_LOCAL_PARENT);
+        Assert::same($deliver->flags, LocalTraceFlags::otlp());
         self::assertOneTrace($spans, $checkout->traceId);
     }
 

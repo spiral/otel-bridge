@@ -9,6 +9,7 @@ use OpenTelemetry\API\Behavior\Internal\Logging;
 use Spiral\Boot\EnvironmentInterface;
 use Spiral\OpenTelemetry\Tests\Acceptance\Support\SdkLogWriter;
 use Spiral\OpenTelemetry\Tests\Acceptance\Support\Trap\ReceivedSpan;
+use Spiral\OpenTelemetry\Tests\Support\LocalTraceFlags;
 use Spiral\OpenTelemetry\Tests\Support\TestEnv;
 use Spiral\Telemetry\SpanInterface;
 use Spiral\Telemetry\TraceKind;
@@ -387,7 +388,7 @@ final class SdkConfigurationTest extends TestCase
         for ($i = 0; $i < $count; ++$i) {
             $span = $spans->named("root-{$i}");
             Assert::true($span->isRoot());
-            Assert::same($span->flags & 0xFF, 0x01, "root-{$i} is not sampled");
+            Assert::same($span->flags & 0xFF, LocalTraceFlags::w3c(), "root-{$i} is not sampled");
         }
     }
 

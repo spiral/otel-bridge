@@ -7,6 +7,7 @@ namespace Spiral\OpenTelemetry\Tests\Acceptance;
 use OpenTelemetry\API\Baggage\Baggage;
 use Spiral\OpenTelemetry\Tests\Acceptance\Fixture\HttpBootloader;
 use Spiral\OpenTelemetry\Tests\Acceptance\Support\Trap\SpanList;
+use Spiral\OpenTelemetry\Tests\Support\LocalTraceFlags;
 use Spiral\Testing\Attribute\Env;
 use Testo\Assert;
 use Testo\Data\DataSet;
@@ -415,7 +416,8 @@ final class ContextPropagationTest extends TestCase
         $this->tracerWithContext(['traceparent' => $traceparent])->trace('downstream', static fn() => null);
         $spans = $this->traces()->await(3);
         $server = $spans->server();
-        Assert::same($traceparent, "00-{$server->traceId}-{$server->spanId}-01", "Received:\n{$spans}");
+        $flags = $incoming === [] ? LocalTraceFlags::traceparentField() : '01';
+        Assert::same($traceparent, "00-{$server->traceId}-{$server->spanId}-{$flags}", "Received:\n{$spans}");
         Assert::same($spans->named('downstream')->parentSpanId, $server->spanId);
     }
 
