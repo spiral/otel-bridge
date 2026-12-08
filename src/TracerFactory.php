@@ -21,18 +21,35 @@ final class TracerFactory implements TracerFactoryInterface
     #[\Override]
     public function make(array $context = []): TracerInterface
     {
-        $context = \array_intersect_ukey(
-            $context,
-            \array_flip($this->propagator->fields()),
-            static function (string $key1, string $key2): int {
-                if (\strtolower($key1) === \strtolower($key2)) {
-                    return 0;
-                }
+        return new Tracer($this->scope, $this->tracer, $this->propagator, $this->pickFields($context));
+    }
 
-                return \strtolower($key1) > \strtolower($key2) ? 1 : -1;
-            },
-        );
+    /**
+     * Keeps one key per propagator field, matched case-insensitively. Of keys differing only in case, the
+     * exact field name wins, then the first in byte order: carriers like RoadRunner job headers come from
+     * a Go map, so key order differs between deliveries of the same headers and must not pick the parent.
+     */
+    private function pickFields(array $context): array
+    {
+        $fields = [];
+        foreach ($this->propagator->fields() as $field) {
+            $fields[\strtolower($field)] = $field;
+        }
 
-        return new Tracer($this->scope, $this->tracer, $this->propagator, $context);
+        $picked = [];
+        foreach ($context as $key => $_) {
+            $key = (string) $key;
+            $lower = \strtolower($key);
+            if (!isset($fields[$lower])) {
+                continue;
+            }
+
+            $current = $picked[$lower] ?? null;
+            if ($current === null || $current !== $fields[$lower] && ($key === $fields[$lower] || \strcmp($key, $current) < 0)) {
+                $picked[$lower] = $key;
+            }
+        }
+
+        return \array_intersect_key($context, \array_flip($picked));
     }
 }

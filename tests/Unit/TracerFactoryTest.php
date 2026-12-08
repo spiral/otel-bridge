@@ -55,6 +55,36 @@ final class TracerFactoryTest
         ['X-Request-Id' => 'id', 'TRACEPARENT' => 'parent', 'Accept' => 'json', 'tracestate' => 'state', 'baggage' => 'bag', 'Zipkin' => 'zip'],
         ['TRACEPARENT' => 'parent', 'tracestate' => 'state', 'baggage' => 'bag'],
     ], 'case-insensitive')]
+    #[DataSet([
+        ['traceparent'],
+        ['traceparent' => 'lower', 'Traceparent' => 'upper'],
+        ['traceparent' => 'lower'],
+    ], 'exact case first')]
+    #[DataSet([
+        ['traceparent'],
+        ['Traceparent' => 'upper', 'traceparent' => 'lower'],
+        ['traceparent' => 'lower'],
+    ], 'exact case last')]
+    #[DataSet([
+        ['traceparent'],
+        ['traceparent' => 'lower', 'TRACEPARENT' => 'caps', 'Traceparent' => 'upper'],
+        ['traceparent' => 'lower'],
+    ], 'exact case among several')]
+    #[DataSet([
+        ['traceparent'],
+        ['Traceparent' => 'upper', 'TRACEPARENT' => 'caps'],
+        ['TRACEPARENT' => 'caps'],
+    ], 'no exact case, first in byte order last')]
+    #[DataSet([
+        ['traceparent'],
+        ['TRACEPARENT' => 'caps', 'Traceparent' => 'upper'],
+        ['TRACEPARENT' => 'caps'],
+    ], 'no exact case, first in byte order first')]
+    #[DataSet([
+        ['traceparent', 'baggage'],
+        ['Traceparent' => 'upper'],
+        ['Traceparent' => 'upper'],
+    ], 'lone different case')]
     public function contextKeepsOnlyPropagatorFields(array $fields, array $headers, array $expected): void
     {
         $this->propagator->allows('fields')->with(Argument::none())->returns($fields);

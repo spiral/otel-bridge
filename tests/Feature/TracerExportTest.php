@@ -31,6 +31,7 @@ use Spiral\OpenTelemetry\Tests\Feature\Fixture\ThrowingJson;
 use Spiral\OpenTelemetry\Tests\Feature\Fixture\ThrowingString;
 use Spiral\OpenTelemetry\Tests\Support\LocalTraceFlags;
 use Spiral\OpenTelemetry\Tracer;
+use Spiral\OpenTelemetry\TracerFactory;
 use Spiral\Telemetry\SpanInterface;
 use Spiral\Telemetry\TraceKind;
 use Testo\Assert;
@@ -497,6 +498,38 @@ final class TracerExportTest
 
         Assert::same($span->getTraceId(), self::TRACE_ID);
         Assert::same($span->getParentSpanId(), self::PARENT_SPAN_ID);
+    }
+
+    #[DataSet([['traceparent', 'Traceparent', 'baggage', 'Baggage']], 'exact case first')]
+    #[DataSet([['Baggage', 'Traceparent', 'baggage', 'traceparent']], 'exact case last')]
+    #[Covers(TracerFactory::class)]
+    public function exactCaseHeaderWinsInAnyOrder(array $order): void
+    {
+        $headers = [
+            'traceparent' => [self::TRACEPARENT],
+            'Traceparent' => ['00-' . self::TRACE_ID . '-00f067aa0ba902b7-01'],
+            'baggage' => ['tenant=acme'],
+            'Baggage' => ['tenant=other'],
+        ];
+        $factory = new TracerFactory(
+            new Container(),
+            $this->provider->getTracer('test'),
+            new MultiTextMapPropagator([TraceContextPropagator::getInstance(), BaggagePropagator::getInstance()]),
+        );
+        $carrier = [];
+        foreach ($order as $key) {
+            $carrier[$key] = $headers[$key];
+        }
+        $tracer = $factory->make($carrier);
+
+        $tenant = $tracer->trace(
+            'test',
+            static fn() => Baggage::getCurrent()->getValue('tenant'),
+            scoped: true,
+        );
+
+        Assert::same($this->exporter->getSpans()[0]->getParentSpanId(), self::PARENT_SPAN_ID);
+        Assert::same($tenant, 'acme');
     }
 
     public function contextIsReturnedUntilFirstTrace(): void
