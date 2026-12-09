@@ -27,9 +27,16 @@ final class AutoInstrumentationTest extends TestCase
     private const PSR15 = 'io.opentelemetry.contrib.php.psr15';
     private const PSR18 = 'io.opentelemetry.contrib.php.psr18';
 
+    /** psr18 registers through SPI, so only the SDK autoloader installs its hook. */
+    private const SDK_AUTOLOADER = [
+        'OTEL_PHP_AUTOLOAD_ENABLED' => 'true',
+        'OTEL_METRICS_EXPORTER' => 'none',
+        'OTEL_LOGS_EXPORTER' => 'none',
+    ];
+
     /**
-     * The tree is the one without the extension, with the span of the PSR-18 call in it: the Spiral
-     * SERVER span under the incoming parent is the root, and psr15 adds nothing.
+     * The tree is the one without the extension: the Spiral SERVER span under the incoming parent is the
+     * root, and psr15 adds nothing.
      */
     public function treeIsTheSameAsWithoutTheExtension(): void
     {
@@ -49,7 +56,7 @@ final class AutoInstrumentationTest extends TestCase
      */
     public function exporterRequestsAreNotTraced(): void
     {
-        [$spans] = $this->serve();
+        [$spans] = $this->serve(self::SDK_AUTOLOADER);
 
         $exports = \array_filter(
             $spans->spans,
@@ -64,11 +71,7 @@ final class AutoInstrumentationTest extends TestCase
      */
     public function withSdkAutoloaderHookSpansAndSpiralSpansAreFlushedTogether(): void
     {
-        [$spans, $response] = $this->serve([
-            'OTEL_PHP_AUTOLOAD_ENABLED' => 'true',
-            'OTEL_METRICS_EXPORTER' => 'none',
-            'OTEL_LOGS_EXPORTER' => 'none',
-        ]);
+        [$spans, $response] = $this->serve(self::SDK_AUTOLOADER);
 
         $request = self::request($spans);
         $server = self::single($request, self::PSR15, ReceivedSpan::KIND_SERVER, 'GET');
@@ -127,10 +130,9 @@ final class AutoInstrumentationTest extends TestCase
         Assert::same($server->parentSpanId, self::REMOTE_SPAN_ID);
         # https://opentelemetry.io/docs/specs/otlp/: bit 8 says whether the parent is known to be remote, bit 9 that it is.
         Assert::same($server->flags & 0x300, 0x300, "Received:\n{$spans}");
-        Assert::same(
-            self::single($request, self::PSR18, ReceivedSpan::KIND_CLIENT)->parentSpanId,
-            $request->named('handler')->spanId,
-        );
+        # Without the SDK autoloader the SPI registration of psr18 never runs.
+        $psr18 = \array_filter($request->spans, static fn(ReceivedSpan $s): bool => $s->scopeName === self::PSR18);
+        Assert::same($psr18, [], "Received:\n{$spans}");
 
         $ids = \array_map(static fn(ReceivedSpan $s): string => $s->spanId, $request->spans);
         foreach ($request as $span) {
