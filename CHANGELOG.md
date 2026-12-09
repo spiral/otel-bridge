@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.1.2](https://github.com/spiral/otel-bridge/compare/2.1.1...2.1.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* pick the remote parent deterministically when a header comes in several letter cases ([#60](https://github.com/spiral/otel-bridge/issues/60)) ([16ff371](https://github.com/spiral/otel-bridge/commit/16ff371d3f3200b04e3c63035261bae7ab7ad6b6))
+
+
+### Dependencies
+
+* conflict with open-telemetry/opentelemetry-auto-psr18 1.5 and above ([#61](https://github.com/spiral/otel-bridge/issues/61)) ([00ff909](https://github.com/spiral/otel-bridge/commit/00ff9096ec552e5c803e7e1cdb5152145b68d225))
+
 ## [2.1.1](https://github.com/spiral/otel-bridge/compare/2.1.0...2.1.1) (2026-12-06)
 
 
