@@ -45,6 +45,17 @@ final class TracerFactoryTest
         Assert::instanceOf($tracer, TelemetryTracerInterface::class);
     }
 
+    public function propagatorFieldsAreReadOnce(): void
+    {
+        $this->propagator->expects('fields')->with(Argument::none())->times(1)->returns(['traceparent']);
+
+        $this->factory->make([]);
+        $this->factory->make(['traceparent' => 'first']);
+        $tracer = $this->factory->make(['Traceparent' => 'second']);
+
+        Assert::same($tracer->getContext(), ['Traceparent' => 'second']);
+    }
+
     #[DataSet([
         ['foo3', 'foo4', 'foo5'],
         ['foo1' => 'bar1', 'foo2' => 'bar2', 'foo3' => 'bar3', 'foo4' => 'bar4', 'foo5' => 'bar5', 'foo6' => 'bar6'],
@@ -55,6 +66,41 @@ final class TracerFactoryTest
         ['X-Request-Id' => 'id', 'TRACEPARENT' => 'parent', 'Accept' => 'json', 'tracestate' => 'state', 'baggage' => 'bag', 'Zipkin' => 'zip'],
         ['TRACEPARENT' => 'parent', 'tracestate' => 'state', 'baggage' => 'bag'],
     ], 'case-insensitive')]
+    #[DataSet([
+        ['traceparent'],
+        ['traceparent' => 'lower', 'Traceparent' => 'upper'],
+        ['traceparent' => 'lower'],
+    ], 'exact case first')]
+    #[DataSet([
+        ['traceparent'],
+        ['Traceparent' => 'upper', 'traceparent' => 'lower'],
+        ['traceparent' => 'lower'],
+    ], 'exact case last')]
+    #[DataSet([
+        ['traceparent'],
+        ['traceparent' => 'lower', 'TRACEPARENT' => 'caps', 'Traceparent' => 'upper'],
+        ['traceparent' => 'lower'],
+    ], 'exact case among several')]
+    #[DataSet([
+        ['traceparent'],
+        ['Traceparent' => 'upper', 'TRACEPARENT' => 'caps'],
+        ['TRACEPARENT' => 'caps'],
+    ], 'no exact case, first in byte order last')]
+    #[DataSet([
+        ['traceparent'],
+        ['TRACEPARENT' => 'caps', 'Traceparent' => 'upper'],
+        ['TRACEPARENT' => 'caps'],
+    ], 'no exact case, first in byte order first')]
+    #[DataSet([
+        ['traceparent', 'baggage'],
+        ['Traceparent' => 'upper'],
+        ['Traceparent' => 'upper'],
+    ], 'lone different case')]
+    #[DataSet([
+        ['TraceParent'],
+        ['traceparent' => 'lower', 'TRACEPARENT' => 'caps', 'TraceParent' => 'field'],
+        ['TraceParent' => 'field'],
+    ], 'exact case of a mixed-case field')]
     public function contextKeepsOnlyPropagatorFields(array $fields, array $headers, array $expected): void
     {
         $this->propagator->allows('fields')->with(Argument::none())->returns($fields);
