@@ -43,13 +43,11 @@ jobs:
 
       # Hooks are registered from the Composer autoloader and cannot be removed, so the instrumentation is
       # installed only for its own tests: with it, every Spiral HTTP test would get its spans.
-      # psr18 registers through SPI: without the plugin the SDK autoloader may list the instrumentations
-      # before the `_register.php` of psr18 has run.
       - name: Add auto-instrumentation
         if: matrix.instrumentation == 'psr'
-        run: |
-          composer config --no-plugins allow-plugins.tbachert/spi true
-          composer require --dev --no-update --no-interaction open-telemetry/opentelemetry-auto-psr15:^1.0.6 open-telemetry/opentelemetry-auto-psr18:^1.5
+        run: >-
+          composer require --dev --no-update --no-interaction
+          open-telemetry/opentelemetry-auto-psr15:^1.0.6 open-telemetry/opentelemetry-auto-psr18:^1.1
 
       - name: Install Composer dependencies
         uses: ramsey/composer-install@v3
