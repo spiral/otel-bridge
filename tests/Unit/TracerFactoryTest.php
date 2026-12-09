@@ -45,6 +45,17 @@ final class TracerFactoryTest
         Assert::instanceOf($tracer, TelemetryTracerInterface::class);
     }
 
+    public function propagatorFieldsAreReadOnce(): void
+    {
+        $this->propagator->expects('fields')->with(Argument::none())->times(1)->returns(['traceparent']);
+
+        $this->factory->make([]);
+        $this->factory->make(['traceparent' => 'first']);
+        $tracer = $this->factory->make(['Traceparent' => 'second']);
+
+        Assert::same($tracer->getContext(), ['Traceparent' => 'second']);
+    }
+
     #[DataSet([
         ['foo3', 'foo4', 'foo5'],
         ['foo1' => 'bar1', 'foo2' => 'bar2', 'foo3' => 'bar3', 'foo4' => 'bar4', 'foo5' => 'bar5', 'foo6' => 'bar6'],
@@ -85,6 +96,11 @@ final class TracerFactoryTest
         ['Traceparent' => 'upper'],
         ['Traceparent' => 'upper'],
     ], 'lone different case')]
+    #[DataSet([
+        ['TraceParent'],
+        ['traceparent' => 'lower', 'TRACEPARENT' => 'caps', 'TraceParent' => 'field'],
+        ['TraceParent' => 'field'],
+    ], 'exact case of a mixed-case field')]
     public function contextKeepsOnlyPropagatorFields(array $fields, array $headers, array $expected): void
     {
         $this->propagator->allows('fields')->with(Argument::none())->returns($fields);
