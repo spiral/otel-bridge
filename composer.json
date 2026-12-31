@@ -2,20 +2,16 @@
     "name": "spiral/otel-bridge",
     "description": "OpenTelemetry bridge for Spiral Framework",
     "keywords": [
-        "Spiral",
-        "spiral framework",
+        "spiral",
+        "spiral-framework",
         "opentelemetry",
+        "otel",
         "telemetry",
-        "OTEL"
+        "tracing",
+        "bridge"
     ],
-    "homepage": "https://github.com/spiral/otel-bridge",
+    "homepage": "https://spiral.dev",
     "license": "MIT",
-    "funding": [
-        {
-            "type": "github",
-            "url": "https://github.com/sponsors/spiral"
-        }
-    ],
     "authors": [
         {
             "name": "butschster",
@@ -25,6 +21,18 @@
         {
             "name": "Aleksei Gagarin",
             "email": "alexey.gagarin@spiralscout.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/spiral/otel-bridge/issues",
+        "source": "https://github.com/spiral/otel-bridge",
+        "docs": "https://spiral.dev/docs/advanced-telemetry",
+        "chat": "https://discord.gg/spiralphp"
+    },
+    "funding": [
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/spiral"
         }
     ],
     "require": {
