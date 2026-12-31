@@ -51,9 +51,7 @@ final class TracerProviderFinalizer
     private function report(\Throwable $e): void
     {
         try {
-            $reporter = $this->container->get(ExceptionReporterInterface::class);
-            \assert($reporter instanceof ExceptionReporterInterface);
-            $reporter->report($e);
+            $this->container->get(ExceptionReporterInterface::class)->report($e);
         } catch (\Throwable $reporterError) {
             self::logError(
                 "Unable to export spans; could not report the failure: {$reporterError->getMessage()}",
