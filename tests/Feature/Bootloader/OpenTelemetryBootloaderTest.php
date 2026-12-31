@@ -111,7 +111,9 @@ final class OpenTelemetryBootloaderTest extends TestCase
         }
 
         Assert::true($span->getContext()->isSampled());
-        Assert::same($log->entries, ['warning: Unable to create sampler']);
+        # SDK 1.20+ reports the unknown value itself; before, its factory threw and the bridge reported that.
+        Assert::same(\count($log->entries), 1);
+        Assert::true(\str_starts_with($log->entries[0], 'warning: '));
     }
 
     private static function startSpan(OpenTelemetryBootloader $bootloader): SpanInterface
